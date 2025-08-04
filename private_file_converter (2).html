@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private File Converter</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 20px;
+        background-color: #f7f7f7;
+    }
+    .converter-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 400px;
+        margin: auto;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+        margin: 10px 0;
+        padding: 10px;
+        font-size: 16px;
+    }
+    button {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 8px;
+    }
+    button:hover {
+        background-color: #45a049;
+    }
+</style>
+</head>
+<body>
+<div class="converter-box">
+    <h2>Private File Converter</h2>
+    <input type="file" id="fileInput" accept="image/*,.pdf"><br>
+    <label for="format">Convert to:</label>
+    <select id="format">
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+    </select><br>
+    <button onclick="convertFile()">Convert & Download</button>
+    <p id="status"></p>
+</div>
+
+<script>
+function convertFile() {
+    const fileInput = document.getElementById('fileInput').files[0];
+    const format = document.getElementById('format').value;
+    const status = document.getElementById('status');
+    
+    if (!fileInput) {
+        status.textContent = "Please select a file first.";
+        return;
+    }
+    
+    status.textContent = "Converting...";
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob(function(blob) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = "converted." + format.split('/')[1];
+                link.click();
+                status.textContent = "Conversion complete!";
+            }, format, 0.95);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(fileInput);
+}
+</script>
+</body>
+</html>
