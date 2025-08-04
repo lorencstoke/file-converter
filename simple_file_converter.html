@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick File to JPEG Converter</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f7f7;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .upload-box {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        width: 90%;
+        max-width: 400px;
+    }
+    input[type="file"] {
+        display: none;
+    }
+    label {
+        display: inline-block;
+        padding: 20px 30px;
+        background-color: #4CAF50;
+        color: white;
+        font-size: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-bottom: 15px;
+    }
+    label:hover {
+        background-color: #45a049;
+    }
+    #status {
+        font-size: 14px;
+        color: #333;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="upload-box">
+    <h2>Convert to JPEG</h2>
+    <input type="file" id="fileInput" accept="image/*,.pdf">
+    <label for="fileInput">Select File</label>
+    <div id="status">Choose a file to start.</div>
+</div>
+
+<script>
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const status = document.getElementById('status');
+    if (!file) return;
+    status.textContent = "Converting...";
+    
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob(function(blob) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = file.name.split('.')[0] + ".jpg";
+                link.click();
+                status.textContent = "Done! Your JPEG has been downloaded.";
+            }, 'image/jpeg', 0.95);
+        };
+        img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>
